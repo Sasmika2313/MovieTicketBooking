@@ -1,0 +1,858 @@
+{
+  "info": {
+    "_postman_id": "movie-ticket-booking-api",
+    "name": "MovieTicketBooking API",
+    "description": "Comprehensive Postman collection for MovieTicketBooking API (.NET 10 Web API)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5265",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "theatreId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "screenId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "seatId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "movieId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "showId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "bookingId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login as Admin (captures adminToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('adminToken', jsonData.token);",
+                  "    pm.environment.set('adminToken', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Register New Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Doe\",\n  \"email\": \"jane.doe@example.com\",\n  \"password\": \"Customer@12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login as Customer (captures customerToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('customerToken', jsonData.token);",
+                  "    pm.environment.set('customerToken', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jane.doe@example.com\",\n  \"password\": \"Customer@12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Theatres",
+      "item": [
+        {
+          "name": "Get All Theatres",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/theatres",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "theatres"]
+            }
+          }
+        },
+        {
+          "name": "Create Theatre (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.theatreId) {",
+                  "    pm.collectionVariables.set('theatreId', jsonData.theatreId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PVR Grand Mall\",\n  \"location\": \"Velachery, Chennai\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/theatres",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "theatres"]
+            }
+          }
+        },
+        {
+          "name": "Get Theatre By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/theatres/{{theatreId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "theatres", "{{theatreId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Theatre (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PVR Grand Mall Premium\",\n  \"location\": \"Velachery Main Road, Chennai\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/theatres/{{theatreId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "theatres", "{{theatreId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Theatre (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/theatres/{{theatreId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "theatres", "{{theatreId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Screens",
+      "item": [
+        {
+          "name": "Get All Screens",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/screens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "screens"]
+            }
+          }
+        },
+        {
+          "name": "Create Screen (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.screenId) {",
+                  "    pm.collectionVariables.set('screenId', jsonData.screenId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"theatreId\": {{theatreId}},\n  \"screenName\": \"Screen 1 - IMAX\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/screens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "screens"]
+            }
+          }
+        },
+        {
+          "name": "Get Screen By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/screens/{{screenId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "screens", "{{screenId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Screens By Theatre ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/screens/theatre/{{theatreId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "screens", "theatre", "{{theatreId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Screen (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"theatreId\": {{theatreId}},\n  \"screenName\": \"Screen 1 - IMAX 3D\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/screens/{{screenId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "screens", "{{screenId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Seats",
+      "item": [
+        {
+          "name": "Get All Seats (by Screen)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/seats?screenId={{screenId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "seats"],
+              "query": [
+                {
+                  "key": "screenId",
+                  "value": "{{screenId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bulk Create Seats (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seats\": [\n    { \"screenId\": {{screenId}}, \"rowName\": \"A\", \"seatNumber\": 1, \"seatType\": \"Regular\" },\n    { \"screenId\": {{screenId}}, \"rowName\": \"A\", \"seatNumber\": 2, \"seatType\": \"Regular\" },\n    { \"screenId\": {{screenId}}, \"rowName\": \"A\", \"seatNumber\": 3, \"seatType\": \"Regular\" },\n    { \"screenId\": {{screenId}}, \"rowName\": \"B\", \"seatNumber\": 1, \"seatType\": \"VIP\" },\n    { \"screenId\": {{screenId}}, \"rowName\": \"B\", \"seatNumber\": 2, \"seatType\": \"VIP\" }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/seats/bulk",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "seats", "bulk"]
+            }
+          }
+        },
+        {
+          "name": "Create Single Seat (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.seatId) {",
+                  "    pm.collectionVariables.set('seatId', jsonData.seatId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"screenId\": {{screenId}},\n  \"rowName\": \"C\",\n  \"seatNumber\": 1,\n  \"seatType\": \"Recliner\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/seats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "seats"]
+            }
+          }
+        },
+        {
+          "name": "Get Seat By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/seats/{{seatId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "seats", "{{seatId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Seats By Screen ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/seats/screen/{{screenId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "seats", "screen", "{{screenId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Movies",
+      "item": [
+        {
+          "name": "Get All Movies (Paged)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies?pageNumber=1&pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies"],
+              "query": [
+                {
+                  "key": "pageNumber",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Movie (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.movieId) {",
+                  "    pm.collectionVariables.set('movieId', jsonData.movieId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Interstellar: Re-release\",\n  \"description\": \"A team of explorers travel through a wormhole in space.\",\n  \"durationMinutes\": 169,\n  \"releaseDate\": \"2024-11-07\",\n  \"language\": \"English\",\n  \"genre\": \"Sci-Fi\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/movies",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies"]
+            }
+          }
+        },
+        {
+          "name": "Get Movie By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/{{movieId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "{{movieId}}"]
+            }
+          }
+        },
+        {
+          "name": "Search Movies By Title",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/search?title=Interstellar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "search"],
+              "query": [
+                {
+                  "key": "title",
+                  "value": "Interstellar"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Movie (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Interstellar IMAX 70mm\",\n  \"description\": \"A team of explorers travel through a wormhole in space.\",\n  \"durationMinutes\": 169,\n  \"releaseDate\": \"2024-11-07\",\n  \"language\": \"English\",\n  \"genre\": \"Sci-Fi\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/{{movieId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "{{movieId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Shows",
+      "item": [
+        {
+          "name": "Get All Shows",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/shows",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shows"]
+            }
+          }
+        },
+        {
+          "name": "Create Show (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.showId) {",
+                  "    pm.collectionVariables.set('showId', jsonData.showId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movieId\": {{movieId}},\n  \"screenId\": {{screenId}},\n  \"startTime\": \"2026-11-10T18:00:00Z\",\n  \"endTime\": \"2026-11-10T21:00:00Z\",\n  \"ticketPrice\": 250.00\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shows",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shows"]
+            }
+          }
+        },
+        {
+          "name": "Get Show By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/shows/{{showId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shows", "{{showId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Show Seats (Availability)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/shows/{{showId}}/seats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shows", "{{showId}}", "seats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Bookings",
+      "item": [
+        {
+          "name": "Create Booking (Customer or Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.bookingId) {",
+                  "    pm.collectionVariables.set('bookingId', jsonData.bookingId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"showId\": {{showId}},\n  \"customerName\": \"Jane Doe\",\n  \"customerEmail\": \"jane.doe@example.com\",\n  \"customerPhone\": \"9876543210\",\n  \"seatIds\": [{{seatId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings"]
+            }
+          }
+        },
+        {
+          "name": "Get Booking By ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "{{bookingId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get All Bookings",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings"]
+            }
+          }
+        },
+        {
+          "name": "Cancel Booking",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "{{bookingId}}", "cancel"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+

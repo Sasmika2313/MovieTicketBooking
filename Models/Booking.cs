@@ -1,4 +1,5 @@
-﻿namespace MovieTicketBooking.Models
+﻿
+namespace MovieTicketBooking.Models
 {
     public class Booking
     {
@@ -7,6 +8,9 @@
         public string BookingReference { get; set; } = string.Empty;
 
         public int ShowId { get; set; }
+
+        // Identifies the user who created this booking.
+        public int UserId { get; set; }
 
         public string CustomerName { get; set; } = string.Empty;
 
@@ -21,6 +25,8 @@
         public string Status { get; set; } = "Confirmed";
 
         public Show Show { get; set; } = null!;
+
+        public User User { get; set; } = null!;
 
         public ICollection<BookingSeat> BookingSeats { get; set; }
             = new List<BookingSeat>();

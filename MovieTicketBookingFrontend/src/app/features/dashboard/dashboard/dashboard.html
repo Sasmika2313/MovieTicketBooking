@@ -7,9 +7,13 @@
       MovieZone
     </a>
 
-    <button class="btn btn-outline-light" (click)="logout()">
+    <button
+      class="btn btn-outline-light"
+      (click)="logout()">
+
       <i class="bi bi-box-arrow-right"></i>
       Logout
+
     </button>
 
   </nav>
@@ -23,22 +27,51 @@
     </p>
 
     <div class="card shadow-sm mt-4">
+
       <div class="card-body">
 
         <h5>Your Account Details</h5>
 
-        <p><strong>Name:</strong> {{ user?.fullName }}</p>
+        <p>
+          <strong>Name:</strong>
+          {{ user?.fullName }}
+        </p>
 
-        <p><strong>Email:</strong> {{ user?.email }}</p>
+        <p>
+          <strong>Email:</strong>
+          {{ user?.email }}
+        </p>
 
-        <p><strong>Role:</strong> {{ user?.role }}</p>
+        <p>
+          <strong>Role:</strong>
+          {{ user?.role }}
+        </p>
 
       </div>
+
     </div>
 
-    <div class="mt-4">
-      <h4>Movie booking features</h4>
-      <p>We'll add movie browsing, show selection and seat booking in the upcoming stages.</p>
+    <div class="card shadow-sm mt-4">
+
+      <div class="card-body">
+
+        <h4>Ready for a movie?</h4>
+
+        <p>
+          Explore movies currently available in our catalogue.
+        </p>
+
+        <a
+          routerLink="/movies"
+          class="btn btn-danger mt-2">
+
+          <i class="bi bi-film me-2"></i>
+          Browse Movies
+
+        </a>
+
+      </div>
+
     </div>
 
   </div>

@@ -1,6 +1,58 @@
 @MovieTicketBooking_HostAddress = http://localhost:5265
 
-GET {{MovieTicketBooking_HostAddress}}/weatherforecast/
+### 1. Register User (Customer)
+POST {{MovieTicketBooking_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Alice Johnson",
+  "email": "alice@example.com",
+  "password": "Password@12345"
+}
+
+### 2. Login Admin (Get JWT Token)
+# @name adminLogin
+POST {{MovieTicketBooking_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "Admin@12345"
+}
+
+### 3. Login Customer (Get JWT Token)
+# @name customerLogin
+POST {{MovieTicketBooking_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "Password@12345"
+}
+
+### 4. Get All Movies (Paged)
+GET {{MovieTicketBooking_HostAddress}}/api/movies?pageNumber=1&pageSize=10
 Accept: application/json
 
-###
+### 5. Get Movie by ID
+GET {{MovieTicketBooking_HostAddress}}/api/movies/1
+Accept: application/json
+
+### 6. Search Movies
+GET {{MovieTicketBooking_HostAddress}}/api/movies/search?title=Leo
+Accept: application/json
+
+### 7. Get All Theatres
+GET {{MovieTicketBooking_HostAddress}}/api/theatres
+Accept: application/json
+
+### 8. Get All Screens
+GET {{MovieTicketBooking_HostAddress}}/api/screens
+Accept: application/json
+
+### 9. Get All Shows
+GET {{MovieTicketBooking_HostAddress}}/api/shows
+Accept: application/json
+
+### 10. Scalar API Interactive Documentation (Browser)
+# Open http://localhost:5265/scalar/v1 in your browser

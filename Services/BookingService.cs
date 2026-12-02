@@ -1,4 +1,5 @@
-﻿using MovieTicketBooking.DTOs.Bookings;
+﻿
+using MovieTicketBooking.DTOs.Bookings;
 using MovieTicketBooking.Models;
 using MovieTicketBooking.Repositories.Interfaces;
 using MovieTicketBooking.Services.Interfaces;
@@ -16,26 +17,34 @@ namespace MovieTicketBooking.Services
 
         public async Task<List<BookingResponse>> GetAllAsync(
             int? showId,
-            string? status)
+            string? status,
+            int? userId)
         {
             var bookings = await _bookingRepository.GetAllAsync(
-                showId, status);
+                showId, status, userId);
 
             return bookings.Select(MapToResponse).ToList();
         }
 
-        public async Task<BookingResponse?> GetByIdAsync(int id)
+        public async Task<BookingResponse?> GetByIdAsync(
+            int id,
+            int? userId)
         {
-            var booking = await _bookingRepository.GetByIdAsync(id);
+            var booking = await _bookingRepository.GetByIdAsync(
+                id, userId);
 
-            return booking == null ? null : MapToResponse(booking);
+            return booking == null
+                ? null
+                : MapToResponse(booking);
         }
 
         public async Task<List<BookingResponse>> GetByShowIdAsync(
-            int showId)
+            int showId,
+            int? userId)
         {
             var bookings =
-                await _bookingRepository.GetByShowIdAsync(showId);
+                await _bookingRepository.GetByShowIdAsync(
+                    showId, userId);
 
             return bookings.Select(MapToResponse).ToList();
         }
@@ -46,31 +55,43 @@ namespace MovieTicketBooking.Services
         }
 
         public async Task<BookingResponse> CreateAsync(
-            CreateBookingRequest request)
+            CreateBookingRequest request,
+            int userId)
         {
             var booking = new Booking
             {
                 ShowId = request.ShowId,
+
+                // Ownership comes from the authenticated JWT.
+                UserId = userId,
+
                 CustomerName = request.CustomerName.Trim(),
                 CustomerEmail = request.CustomerEmail.Trim(),
                 CustomerPhone = request.CustomerPhone.Trim()
             };
 
-            var createdBooking = await _bookingRepository.CreateAsync(
-                booking,
-                request.SeatIds);
+            var createdBooking =
+                await _bookingRepository.CreateAsync(
+                    booking,
+                    request.SeatIds);
 
             return MapToResponse(createdBooking);
         }
 
-        public async Task<BookingResponse?> CancelAsync(int id)
+        public async Task<BookingResponse?> CancelAsync(
+            int id,
+            int? userId)
         {
-            var booking = await _bookingRepository.CancelAsync(id);
+            var booking = await _bookingRepository.CancelAsync(
+                id, userId);
 
-            return booking == null ? null : MapToResponse(booking);
+            return booking == null
+                ? null
+                : MapToResponse(booking);
         }
 
-        private static BookingResponse MapToResponse(Booking booking)
+        private static BookingResponse MapToResponse(
+            Booking booking)
         {
             return new BookingResponse
             {
@@ -86,8 +107,10 @@ namespace MovieTicketBooking.Services
                 BookingDate = booking.BookingDate,
                 TotalAmount = booking.TotalAmount,
                 Status = booking.Status,
+
                 Seats = booking.BookingSeats
-                    .Select(bs => $"{bs.Seat.RowName}{bs.Seat.SeatNumber}")
+                    .Select(bs =>
+                        $"{bs.Seat.RowName}{bs.Seat.SeatNumber}")
                     .ToList()
             };
         }

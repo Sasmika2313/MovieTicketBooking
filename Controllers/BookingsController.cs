@@ -1,4 +1,5 @@
 ﻿
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MovieTicketBooking.Constants;
@@ -19,25 +20,52 @@ namespace MovieTicketBooking.Controllers
             _bookingService = bookingService;
         }
 
+        private int GetCurrentUserId()
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userId, out var id) || id <= 0)
+            {
+                throw new UnauthorizedAccessException(
+                    "Invalid authenticated user ID.");
+            }
+
+            return id;
+        }
+
+        private bool IsAdmin()
+        {
+            return User.IsInRole(UserRoles.Admin);
+        }
+
         // POST: api/bookings
         [HttpPost]
         public async Task<IActionResult> CreateBooking(
             [FromBody] CreateBookingRequest request)
         {
-            if (!await _bookingService.ShowExistsAsync(request.ShowId))
+            if (!await _bookingService.ShowExistsAsync(
+                    request.ShowId))
             {
-                return BadRequest("The specified show does not exist.");
+                return BadRequest(
+                    "The specified show does not exist.");
             }
 
             try
             {
-                var booking =
-                    await _bookingService.CreateAsync(request);
+                int userId = GetCurrentUserId();
+
+                var booking = await _bookingService.CreateAsync(
+                    request, userId);
 
                 return CreatedAtAction(
                     nameof(GetBookingById),
                     new { id = booking.BookingId },
                     booking);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(ex.Message);
             }
             catch (KeyNotFoundException ex)
             {
@@ -57,7 +85,8 @@ namespace MovieTicketBooking.Controllers
         {
             if (showId.HasValue && showId.Value <= 0)
             {
-                return BadRequest("ShowId must be greater than zero.");
+                return BadRequest(
+                    "ShowId must be greater than zero.");
             }
 
             if (!string.IsNullOrWhiteSpace(status))
@@ -83,13 +112,18 @@ namespace MovieTicketBooking.Controllers
             }
 
             if (showId.HasValue &&
-                !await _bookingService.ShowExistsAsync(showId.Value))
+                !await _bookingService.ShowExistsAsync(
+                    showId.Value))
             {
                 return NotFound("Show not found.");
             }
 
-            var bookings =
-                await _bookingService.GetAllAsync(showId, status);
+            int? userId = IsAdmin()
+                ? null
+                : GetCurrentUserId();
+
+            var bookings = await _bookingService.GetAllAsync(
+                showId, status, userId);
 
             return Ok(bookings);
         }
@@ -100,10 +134,16 @@ namespace MovieTicketBooking.Controllers
         {
             if (id <= 0)
             {
-                return BadRequest("Booking ID must be greater than zero.");
+                return BadRequest(
+                    "Booking ID must be greater than zero.");
             }
 
-            var booking = await _bookingService.GetByIdAsync(id);
+            int? userId = IsAdmin()
+                ? null
+                : GetCurrentUserId();
+
+            var booking = await _bookingService.GetByIdAsync(
+                id, userId);
 
             if (booking == null)
             {
@@ -115,11 +155,13 @@ namespace MovieTicketBooking.Controllers
 
         // GET: api/bookings/show/1
         [HttpGet("show/{showId:int}")]
-        public async Task<IActionResult> GetBookingsByShow(int showId)
+        public async Task<IActionResult> GetBookingsByShow(
+            int showId)
         {
             if (showId <= 0)
             {
-                return BadRequest("Show ID must be greater than zero.");
+                return BadRequest(
+                    "Show ID must be greater than zero.");
             }
 
             if (!await _bookingService.ShowExistsAsync(showId))
@@ -127,8 +169,13 @@ namespace MovieTicketBooking.Controllers
                 return NotFound("Show not found.");
             }
 
+            int? userId = IsAdmin()
+                ? null
+                : GetCurrentUserId();
+
             var bookings =
-                await _bookingService.GetByShowIdAsync(showId);
+                await _bookingService.GetByShowIdAsync(
+                    showId, userId);
 
             return Ok(bookings);
         }
@@ -139,13 +186,18 @@ namespace MovieTicketBooking.Controllers
         {
             if (id <= 0)
             {
-                return BadRequest("Booking ID must be greater than zero.");
+                return BadRequest(
+                    "Booking ID must be greater than zero.");
             }
 
             try
             {
+                int? userId = IsAdmin()
+                    ? null
+                    : GetCurrentUserId();
+
                 var booking =
-                    await _bookingService.CancelAsync(id);
+                    await _bookingService.CancelAsync(id, userId);
 
                 if (booking == null)
                 {
@@ -153,6 +205,10 @@ namespace MovieTicketBooking.Controllers
                 }
 
                 return Ok(booking);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(ex.Message);
             }
             catch (InvalidOperationException ex)
             {

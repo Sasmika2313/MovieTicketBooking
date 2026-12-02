@@ -1,14 +1,22 @@
-﻿using MovieTicketBooking.Models;
+﻿
+using MovieTicketBooking.Models;
 
 namespace MovieTicketBooking.Repositories.Interfaces
 {
     public interface IBookingRepository
     {
-        Task<List<Booking>> GetAllAsync(int? showId, string? status);
+        Task<List<Booking>> GetAllAsync(
+            int? showId,
+            string? status,
+            int? userId);
 
-        Task<Booking?> GetByIdAsync(int id);
+        Task<Booking?> GetByIdAsync(
+            int id,
+            int? userId);
 
-        Task<List<Booking>> GetByShowIdAsync(int showId);
+        Task<List<Booking>> GetByShowIdAsync(
+            int showId,
+            int? userId);
 
         Task<bool> ShowExistsAsync(int showId);
 
@@ -16,6 +24,8 @@ namespace MovieTicketBooking.Repositories.Interfaces
             Booking booking,
             List<int> seatIds);
 
-        Task<Booking?> CancelAsync(int id);
+        Task<Booking?> CancelAsync(
+            int id,
+            int? userId);
     }
 }

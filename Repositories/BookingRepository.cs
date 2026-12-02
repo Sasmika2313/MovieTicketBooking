@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using MovieTicketBooking.Data;
 using MovieTicketBooking.Models;
 using MovieTicketBooking.Repositories.Interfaces;
@@ -29,9 +30,16 @@ namespace MovieTicketBooking.Repositories
 
         public async Task<List<Booking>> GetAllAsync(
             int? showId,
-            string? status)
+            string? status,
+            int? userId)
         {
             var query = BookingQuery();
+
+            if (userId.HasValue)
+            {
+                query = query.Where(
+                    b => b.UserId == userId.Value);
+            }
 
             if (showId.HasValue)
             {
@@ -50,16 +58,36 @@ namespace MovieTicketBooking.Repositories
                 .ToListAsync();
         }
 
-        public async Task<Booking?> GetByIdAsync(int id)
+        public async Task<Booking?> GetByIdAsync(
+            int id,
+            int? userId)
         {
-            return await BookingQuery()
-                .FirstOrDefaultAsync(b => b.BookingId == id);
+            var query = BookingQuery()
+                .Where(b => b.BookingId == id);
+
+            if (userId.HasValue)
+            {
+                query = query.Where(
+                    b => b.UserId == userId.Value);
+            }
+
+            return await query.FirstOrDefaultAsync();
         }
 
-        public async Task<List<Booking>> GetByShowIdAsync(int showId)
+        public async Task<List<Booking>> GetByShowIdAsync(
+            int showId,
+            int? userId)
         {
-            return await BookingQuery()
-                .Where(b => b.ShowId == showId)
+            var query = BookingQuery()
+                .Where(b => b.ShowId == showId);
+
+            if (userId.HasValue)
+            {
+                query = query.Where(
+                    b => b.UserId == userId.Value);
+            }
+
+            return await query
                 .OrderByDescending(b => b.BookingDate)
                 .ToListAsync();
         }
@@ -90,7 +118,8 @@ namespace MovieTicketBooking.Repositories
                 await _context.Database.BeginTransactionAsync();
 
             var show = await _context.Shows
-                .FirstOrDefaultAsync(s => s.ShowId == booking.ShowId);
+                .FirstOrDefaultAsync(
+                    s => s.ShowId == booking.ShowId);
 
             if (show == null)
             {
@@ -109,7 +138,8 @@ namespace MovieTicketBooking.Repositories
                     "One or more selected seats do not belong to this show.");
             }
 
-            if (requestedShowSeats.Any(ss => ss.Status != "Available"))
+            if (requestedShowSeats.Any(
+                    ss => ss.Status != "Available"))
             {
                 throw new InvalidOperationException(
                     "One or more selected seats are no longer available.");
@@ -121,13 +151,12 @@ namespace MovieTicketBooking.Repositories
             booking.BookingDate = DateTime.UtcNow;
             booking.Status = "Confirmed";
 
-            // First save generates the BookingId.
             _context.Bookings.Add(booking);
 
             await _context.SaveChangesAsync();
 
-            // Generate a unique booking reference using the database ID.
-            booking.BookingReference = $"MOV{booking.BookingId}";
+            booking.BookingReference =
+                $"MOV{booking.BookingId}";
 
             var bookingSeats = requestedShowSeats.Select(ss =>
                 new BookingSeat
@@ -139,7 +168,6 @@ namespace MovieTicketBooking.Repositories
 
             _context.BookingSeats.AddRange(bookingSeats);
 
-            // Mark the corresponding seats as booked.
             foreach (var showSeat in requestedShowSeats)
             {
                 showSeat.Status = "Booked";
@@ -149,17 +177,28 @@ namespace MovieTicketBooking.Repositories
 
             await transaction.CommitAsync();
 
-            return (await GetByIdAsync(booking.BookingId))!;
+            return (await GetByIdAsync(
+                booking.BookingId, null))!;
         }
 
-        public async Task<Booking?> CancelAsync(int id)
+        public async Task<Booking?> CancelAsync(
+            int id,
+            int? userId)
         {
             await using var transaction =
                 await _context.Database.BeginTransactionAsync();
 
-            var booking = await _context.Bookings
+            var query = _context.Bookings
                 .Include(b => b.BookingSeats)
-                .FirstOrDefaultAsync(b => b.BookingId == id);
+                .Where(b => b.BookingId == id);
+
+            if (userId.HasValue)
+            {
+                query = query.Where(
+                    b => b.UserId == userId.Value);
+            }
+
+            var booking = await query.FirstOrDefaultAsync();
 
             if (booking == null)
             {
@@ -193,7 +232,7 @@ namespace MovieTicketBooking.Repositories
 
             await transaction.CommitAsync();
 
-            return await GetByIdAsync(id);
+            return await GetByIdAsync(id, null);
         }
     }
 }

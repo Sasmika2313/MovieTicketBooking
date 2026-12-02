@@ -1,4 +1,5 @@
-﻿using MovieTicketBooking.DTOs.Bookings;
+﻿
+using MovieTicketBooking.DTOs.Bookings;
 
 namespace MovieTicketBooking.Services.Interfaces
 {
@@ -6,17 +7,25 @@ namespace MovieTicketBooking.Services.Interfaces
     {
         Task<List<BookingResponse>> GetAllAsync(
             int? showId,
-            string? status);
+            string? status,
+            int? userId);
 
-        Task<BookingResponse?> GetByIdAsync(int id);
+        Task<BookingResponse?> GetByIdAsync(
+            int id,
+            int? userId);
 
-        Task<List<BookingResponse>> GetByShowIdAsync(int showId);
+        Task<List<BookingResponse>> GetByShowIdAsync(
+            int showId,
+            int? userId);
 
         Task<bool> ShowExistsAsync(int showId);
 
         Task<BookingResponse> CreateAsync(
-            CreateBookingRequest request);
+            CreateBookingRequest request,
+            int userId);
 
-        Task<BookingResponse?> CancelAsync(int id);
+        Task<BookingResponse?> CancelAsync(
+            int id,
+            int? userId);
     }
 }
